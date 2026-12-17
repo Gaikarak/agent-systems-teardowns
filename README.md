@@ -34,3 +34,9 @@ flowchart LR
 | [thrift-llm-gateway](https://github.com/Gaikarak/thrift-llm-gateway) | Router, semantic cache, circuit breakers and OpenTelemetry tracing | [read](teardowns/08-thrift-llm-gateway.md) |
 
 82 automated tests across the eight projects.
+
+## Flagship: a full RAG product
+
+| Repo | Build | Teardown |
+|---|---|---|
+| [regdoc-rag](https://github.com/Gaikarak/regdoc-rag) | Citation-grounded Q&A over FDA regulations: hybrid retrieval, cross-reference graph, calibrated abstention, eval-gated CI, Docker and Render blueprint | [system design](https://github.com/Gaikarak/regdoc-rag/blob/main/docs/ARCHITECTURE.md), [decision records](https://github.com/Gaikarak/regdoc-rag/tree/main/docs/adr) |

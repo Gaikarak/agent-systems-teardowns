@@ -35,8 +35,9 @@ flowchart LR
 
 82 automated tests across the eight projects.
 
-## Flagship: a full RAG product
+## Flagships
 
 | Repo | Build | Teardown |
 |---|---|---|
-| [regdoc-rag](https://github.com/Gaikarak/regdoc-rag) | Citation-grounded Q&A over FDA regulations: hybrid retrieval, cross-reference graph, calibrated abstention, eval-gated CI, Docker and Render blueprint | [system design](https://github.com/Gaikarak/regdoc-rag/blob/main/docs/ARCHITECTURE.md), [decision records](https://github.com/Gaikarak/regdoc-rag/tree/main/docs/adr) |
+| [concord-agent-platform](https://github.com/Gaikarak/concord-agent-platform) | **Start here.** One durable, approval-gated platform composed from all of the repos below plus regdoc-rag: [live demo](https://concord-agent-platform.onrender.com) | [system design](https://github.com/Gaikarak/concord-agent-platform/blob/main/docs/ARCHITECTURE.md), [decision records](https://github.com/Gaikarak/concord-agent-platform/tree/main/docs/adr) |
+| [regdoc-rag](https://github.com/Gaikarak/regdoc-rag) | Citation-grounded Q&A over FDA regulations: hybrid retrieval, cross-reference graph, calibrated abstention, eval-gated CI, [live demo](https://regdoc-rag.onrender.com) | [system design](https://github.com/Gaikarak/regdoc-rag/blob/main/docs/ARCHITECTURE.md), [decision records](https://github.com/Gaikarak/regdoc-rag/tree/main/docs/adr) |

@@ -31,3 +31,16 @@ Router tiers · cost below the always-frontier baseline · cascade escalates a w
 ```
 pip install -r requirements.txt && python -m pytest -q -s
 ```
+
+## Measured: cache lookup cost
+
+The first version scanned every cached entry on each lookup (a TTL sweep, then a cosine scan that also re-ran the literal-extraction regex per entry), so latency grew linearly with cache size. The fix indexes entries by `(scope, literals)` and checks expiry lazily on the entries a lookup actually touches. Entries that differ in a number can never be candidates for each other, which was already a correctness rule, so the index only makes the rule cheap.
+
+| Entries | Median miss, before | Median miss, after | Worst case (no numbers in any prompt), before / after |
+|---|---|---|---|
+| 100 | 984 us | 6 us | 1,117 us / 214 us |
+| 500 | 4,255 us | 6 us | 5,258 us / 826 us |
+| 1,000 | 8,449 us | 6 us | 10,447 us / 1,585 us |
+| 2,000 | 16,625 us | 6 us | 20,932 us / 3,210 us |
+
+Reproduce with `python bench/bench_cache.py` in the repo; both raw outputs are in `docs/proof/`. The worst case is still linear in the size of one bucket, because those entries really are candidates for each other, but it is about 6.5 times cheaper because the per-entry regex is gone.

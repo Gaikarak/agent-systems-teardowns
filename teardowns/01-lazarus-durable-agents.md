@@ -40,3 +40,9 @@ Two layers, on purpose:
 ```
 pip install -r requirements.txt && python -m pytest -q
 ```
+
+## What CI caught after publishing
+
+The first CI run failed `test_hard_crash_mid_run_resumes_at_exact_node`: after a hard kill at `act#1`, the resumed run executed `act#0` a second time. The cause is LangGraph's `durability` option, which defaults to `"async"` in current versions. The checkpoint for step N is written while step N+1 is already running, so a kill in between loses it. The test had passed on a developer machine only because of timing.
+
+The fix is one constant, `DURABILITY = "sync"`, passed to every `invoke`, so each finished step is on disk before the next starts. The cost is a synchronous write per step, which is the right trade for an agent whose purpose is to survive crashes. The crash test now passes on both CI Python versions, and the platform built on top of this (concord) uses the same setting.

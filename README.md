@@ -33,7 +33,17 @@ flowchart LR
 | [blackbox-trajectory-gate](https://github.com/Gaikarak/blackbox-trajectory-gate) | CI gate replaying 100 golden trajectories, blocking path regressions | [read](teardowns/07-blackbox-trajectory-gate.md) |
 | [thrift-llm-gateway](https://github.com/Gaikarak/thrift-llm-gateway) | Router, semantic cache, circuit breakers and OpenTelemetry tracing | [read](teardowns/08-thrift-llm-gateway.md) |
 
-82 automated tests across the eight projects.
+90 automated tests across the eight projects, run by CI on Python 3.11 and 3.12 for every push. The CI also runs the pgmcp-raw tests against a real Postgres 16 service and the quarantine test that starts a real Docker container.
+
+## What running it in CI found
+
+Putting every repo behind CI and a benchmark turned up real defects and one large speed-up. Each is fixed and pinned by a test.
+
+- **lazarus: a lost checkpoint.** Current LangGraph persists checkpoints asynchronously by default, so a hard kill lost the last finished step and the resumed run repeated it. CI caught it; every invoke now requests synchronous checkpoints ([details](teardowns/01-lazarus-durable-agents.md)).
+- **thrift: cache lookups scaled with cache size.** A lookup scanned every entry and re-ran a regex on each. With a `(scope, literals)` index and lazy expiry, the median miss at 2,000 entries dropped from 16.6 ms to 6 microseconds, and from 20.9 ms to 3.2 ms in the adversarial case where no prompt contains a number ([details](teardowns/08-thrift-llm-gateway.md)).
+- **blackbox: failures that looked identical.** A refund of 15 versus 30 was reported as the same two tool names on both sides. The report now prints the pinned arguments of each side-effect call.
+- **pgmcp-raw: the Postgres path had never run in a test.** It now runs against a real Postgres 16 in CI and passes (scoped reads, bound parameters, the read-only transaction boundary, statement timeout).
+- **concord: vendored code is now provably the pinned code.** CI downloads each pinned commit and compares every vendored file byte for byte.
 
 ## Flagships
 
